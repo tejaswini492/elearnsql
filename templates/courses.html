@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Course Management{% endblock %}
+{% block page_title %}Course Management{% endblock %}
+{% block page_subtitle %}CRUD operations on the Course table with CHECK (duration_weeks &gt; 0){% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Add New Course</div>
+      <div class="card-subtitle">Executes <code>INSERT INTO Course (title, instructor_name, duration_weeks) VALUES (?, ?, ?);</code></div>
+    </div>
+  </div>
+  <form action="{{ url_for('add_course') }}" method="POST" class="form-grid">
+    <div class="form-group">
+      <label for="title">Course Title</label>
+      <input type="text" id="title" name="title" class="form-control" placeholder="e.g. Cloud Computing" required>
+    </div>
+    <div class="form-group">
+      <label for="instructor_name">Instructor Name</label>
+      <input type="text" id="instructor_name" name="instructor_name" class="form-control" placeholder="e.g. Dr. Neha Kapoor" required>
+    </div>
+    <div class="form-group">
+      <label for="duration_weeks">Duration (Weeks &gt; 0)</label>
+      <input type="number" id="duration_weeks" name="duration_weeks" class="form-control" placeholder="e.g. 10" required>
+    </div>
+    <div class="form-group">
+      <button type="submit" class="btn btn-primary">Add Course</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Course Catalog ({{ courses|length }})</div>
+      <div class="card-subtitle">Primary Key: <code>course_id</code> | Constraint: <code>CHECK (duration_weeks &gt; 0)</code></div>
+    </div>
+    <form action="{{ url_for('courses') }}" method="GET" class="search-bar">
+      <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search by ID, title, or instructor...">
+      <button type="submit" class="btn btn-secondary">Search</button>
+      {% if search_query %}
+        <a href="{{ url_for('courses') }}" class="btn btn-secondary">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Course ID</th>
+          <th>Course Title</th>
+          <th>Instructor Name</th>
+          <th>Duration (Weeks)</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in courses %}
+        <tr>
+          <td><strong>#{{ c.course_id }}</strong></td>
+          <td>{{ c.title }}</td>
+          <td>{{ c.instructor_name }}</td>
+          <td>{{ c.duration_weeks }} weeks</td>
+          <td>
+            <div class="actions-cell">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                onclick="openEditCourseModal('{{ c.course_id }}', {{ c.title|tojson }}, {{ c.instructor_name|tojson }}, '{{ c.duration_weeks }}')">
+                Edit
+              </button>
+              <form action="{{ url_for('delete_course', course_id=c.course_id) }}" method="POST" onsubmit="return confirm('Delete course {{ c.title }}? This will cascade delete its enrollments and exam results.');">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" style="text-align: center; color: var(--text-muted);">No courses found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Edit Course Modal -->
+<div class="modal-backdrop" id="editCourseModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="card-title">Update Course</h3>
+      <button type="button" class="alert-close" onclick="closeModal('editCourseModal')">&times;</button>
+    </div>
+    <form id="editCourseForm" method="POST">
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label for="edit_course_title">Course Title</label>
+        <input type="text" id="edit_course_title" name="title" class="form-control" required>
+      </div>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label for="edit_course_instructor">Instructor Name</label>
+        <input type="text" id="edit_course_instructor" name="instructor_name" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label for="edit_course_duration">Duration (Weeks)</label>
+        <input type="number" id="edit_course_duration" name="duration_weeks" class="form-control" required>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('editCourseModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

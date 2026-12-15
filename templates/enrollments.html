@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Enrollment Management{% endblock %}
+{% block page_title %}Enrollment Management{% endblock %}
+{% block page_subtitle %}Composite Primary Key (student_id, course_id) prevents duplicate enrollments{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Enroll Student in Course</div>
+      <div class="card-subtitle">Enforces <code>PRIMARY KEY (student_id, course_id)</code> and <code>CHECK (status IN ('Active', 'Completed', 'Dropped'))</code></div>
+    </div>
+  </div>
+  <form action="{{ url_for('add_enrollment') }}" method="POST" class="form-grid">
+    <div class="form-group">
+      <label for="student_id">Select Student</label>
+      <select id="student_id" name="student_id" class="form-control" required>
+        <option value="">-- Choose Student --</option>
+        {% for s in students %}
+          <option value="{{ s.student_id }}">#{{ s.student_id }} — {{ s.name }} ({{ s.dept }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="course_id">Select Course</label>
+      <select id="course_id" name="course_id" class="form-control" required>
+        <option value="">-- Choose Course --</option>
+        {% for c in courses %}
+          <option value="{{ c.course_id }}">#{{ c.course_id }} — {{ c.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="enroll_date">Enrollment Date</label>
+      <input type="date" id="enroll_date" name="enroll_date" class="form-control" required>
+    </div>
+    <div class="form-group">
+      <label for="status">Status</label>
+      <select id="status" name="status" class="form-control" required>
+        <option value="Active">Active</option>
+        <option value="Completed">Completed</option>
+        <option value="Dropped">Dropped</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <button type="submit" class="btn btn-primary">Enroll Student</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">All Enrollments ({{ enrollments|length }})</div>
+      <div class="card-subtitle">Composite Key: <code>(student_id, course_id)</code> | Update status or delete enrollment</div>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Composite PK</th>
+          <th>Student</th>
+          <th>Department</th>
+          <th>Course</th>
+          <th>Enroll Date</th>
+          <th>Status</th>
+          <th>Update Status / Delete</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in enrollments %}
+        <tr>
+          <td><code>({{ e.student_id }}, {{ e.course_id }})</code></td>
+          <td>{{ e.student_name }}</td>
+          <td>{{ e.dept }}</td>
+          <td>{{ e.course_title }}</td>
+          <td>{{ e.enroll_date }}</td>
+          <td>
+            <span class="badge badge-{{ e.status|lower }}">{{ e.status }}</span>
+          </td>
+          <td>
+            <div class="actions-cell">
+              <form action="{{ url_for('update_enrollment') }}" method="POST" class="actions-cell">
+                <input type="hidden" name="student_id" value="{{ e.student_id }}">
+                <input type="hidden" name="course_id" value="{{ e.course_id }}">
+                <select name="status" class="form-control form-control-sm" style="width: auto;">
+                  <option value="Active" {% if e.status == 'Active' %}selected{% endif %}>Active</option>
+                  <option value="Completed" {% if e.status == 'Completed' %}selected{% endif %}>Completed</option>
+                  <option value="Dropped" {% if e.status == 'Dropped' %}selected{% endif %}>Dropped</option>
+                </select>
+                <button type="submit" class="btn btn-secondary btn-sm">Update</button>
+              </form>
+              <form action="{{ url_for('delete_enrollment') }}" method="POST" onsubmit="return confirm('Remove enrollment ({{ e.student_id }}, {{ e.course_id }})? Any linked exam result will also be deleted.');">
+                <input type="hidden" name="student_id" value="{{ e.student_id }}">
+                <input type="hidden" name="course_id" value="{{ e.course_id }}">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" style="text-align: center; color: var(--text-muted);">No enrollment records found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

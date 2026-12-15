@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}SQL Reports{% endblock %}
+{% block page_title %}SQL Reports{% endblock %}
+{% block page_subtitle %}Execute all 10 required SQL queries + DENSE_RANK() window function live against SQLite{% endblock %}
+
+{% block content %}
+<div class="card" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+  <div>
+    <div class="card-title">Interactive SQL Query Runner</div>
+    <div class="card-subtitle">Click <strong>Run Query</strong> on any report below to execute the actual SQL statement on <code>elearning.db</code> and view live results.</div>
+  </div>
+  <button type="button" class="btn btn-primary" onclick="runAllReports()">Run All 11 Reports</button>
+</div>
+
+{% for r in reports %}
+<div class="card report-card" id="report-{{ r.id }}">
+  <div class="report-header">
+    <div>
+      <div class="card-title">{{ r.number }}: {{ r.title }}</div>
+      <p class="card-subtitle" style="margin-top: 4px;">{{ r.explanation }}</p>
+    </div>
+    <span class="badge badge-concept">{{ r.concepts }}</span>
+  </div>
+
+  {% if r.view_ddl %}
+  <div class="helper-text" style="margin-top: 10px; font-weight: 600;">View Definition (<code>views.sql</code>):</div>
+  <pre class="sql-block"><code>{{ r.view_ddl }}</code></pre>
+  <div class="helper-text" style="font-weight: 600;">Query Executed:</div>
+  {% endif %}
+
+  <pre class="sql-block"><code>{{ r.sql }}</code></pre>
+
+  <div class="report-controls">
+    {% if r.needs_course_param %}
+      <label for="report1-course-select" style="font-size: 0.85rem; font-weight: 600;">Select Course Parameter (<code>?</code>):</label>
+      <select id="report1-course-select" class="form-control" style="width: auto; min-width: 240px;">
+        {% for c in courses %}
+          <option value="{{ c.course_id }}">#{{ c.course_id }} — {{ c.title }}</option>
+        {% endfor %}
+      </select>
+    {% endif %}
+    <button
+      type="button"
+      id="run-btn-{{ r.id }}"
+      class="btn btn-primary"
+      onclick="runReport('{{ r.id }}')">
+      Run Query
+    </button>
+  </div>
+
+  <div class="report-result-box" id="result-box-{{ r.id }}">
+    <div class="helper-text">Click <strong>Run Query</strong> to execute this SQL statement and display results.</div>
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

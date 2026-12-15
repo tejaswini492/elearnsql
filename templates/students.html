@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Student Management{% endblock %}
+{% block page_title %}Student Management{% endblock %}
+{% block page_subtitle %}CRUD operations on the Student table (INSERT, SELECT, UPDATE, DELETE){% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Add New Student</div>
+      <div class="card-subtitle">Executes <code>INSERT INTO Student (name, email, dept) VALUES (?, ?, ?);</code></div>
+    </div>
+  </div>
+  <form action="{{ url_for('add_student') }}" method="POST" class="form-grid">
+    <div class="form-group">
+      <label for="name">Full Name</label>
+      <input type="text" id="name" name="name" class="form-control" placeholder="e.g. Aarav Patel" required>
+    </div>
+    <div class="form-group">
+      <label for="email">Email (UNIQUE)</label>
+      <input type="email" id="email" name="email" class="form-control" placeholder="e.g. aarav@elearn.edu" required>
+    </div>
+    <div class="form-group">
+      <label for="dept">Department</label>
+      <input type="text" id="dept" name="dept" class="form-control" placeholder="e.g. Computer Science" required>
+    </div>
+    <div class="form-group">
+      <button type="submit" class="btn btn-primary">Add Student</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Student Records ({{ students|length }})</div>
+      <div class="card-subtitle">Primary Key: <code>student_id</code> | Unique Key: <code>email</code></div>
+    </div>
+    <form action="{{ url_for('students') }}" method="GET" class="search-bar">
+      <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search by ID, name, email, or dept...">
+      <button type="submit" class="btn btn-secondary">Search</button>
+      {% if search_query %}
+        <a href="{{ url_for('students') }}" class="btn btn-secondary">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Student ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Department</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td><strong>#{{ s.student_id }}</strong></td>
+          <td>{{ s.name }}</td>
+          <td>{{ s.email }}</td>
+          <td>{{ s.dept }}</td>
+          <td>
+            <div class="actions-cell">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                onclick="openEditStudentModal('{{ s.student_id }}', {{ s.name|tojson }}, {{ s.email|tojson }}, {{ s.dept|tojson }})">
+                Edit
+              </button>
+              <form action="{{ url_for('delete_student', student_id=s.student_id) }}" method="POST" onsubmit="return confirm('Delete student {{ s.name }}? This will also cascade delete their enrollments and exam results.');">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" style="text-align: center; color: var(--text-muted);">No student records found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Edit Student Modal -->
+<div class="modal-backdrop" id="editStudentModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="card-title">Update Student</h3>
+      <button type="button" class="alert-close" onclick="closeModal('editStudentModal')">&times;</button>
+    </div>
+    <form id="editStudentForm" method="POST">
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label for="edit_student_name">Full Name</label>
+        <input type="text" id="edit_student_name" name="name" class="form-control" required>
+      </div>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label for="edit_student_email">Email</label>
+        <input type="email" id="edit_student_email" name="email" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label for="edit_student_dept">Department</label>
+        <input type="text" id="edit_student_dept" name="dept" class="form-control" required>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('editStudentModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

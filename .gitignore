@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# Environment & Credentials
+.env
+.env.*
+!.env.example
+
+# Local SQLite Database Files
+database/elearning.db
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Demo Videos & Recordings
+demo/
+*.mp4
+*.webm
+*.mov
+*.avi
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

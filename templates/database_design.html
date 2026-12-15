@@ -1,0 +1,477 @@
+{% extends "base.html" %}
+{% block title %}Database Design{% endblock %}
+{% block page_title %}Database Design{% endblock %}
+{% block page_subtitle %}Chen Notation ER Diagram, Relational Schema / Mapping, and SQL Constraints{% endblock %}
+
+{% block content %}
+<!-- SECTION 1: CHEN NOTATION ER DIAGRAM -->
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">1. ER Diagram — Chen Notation</div>
+      <div class="card-subtitle">
+        Matches the 4 SQLite tables in <code>database/schema.sql</code> |
+        Foreign Keys Enforced: <strong>{{ 'ON' if fk_enabled else 'OFF' }}</strong> |
+        View <code>vw_student_performance</code>: <strong>{{ 'Active' if view_exists else 'Missing' }}</strong>
+      </div>
+    </div>
+    <span class="badge badge-concept">Chen Notation (SVG)</span>
+  </div>
+
+  <div class="er-container">
+    <svg class="er-svg" viewBox="0 0 1360 795" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chen Notation ER Diagram for E-Learn Database">
+      <defs>
+        <filter id="erShadow" x="-6%" y="-6%" width="112%" height="112%">
+          <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#101814" flood-opacity="0.08"/>
+        </filter>
+      </defs>
+
+      <!-- ================================================================ -->
+      <!-- CONNECTOR LINES: ATTRIBUTES TO ENTITIES                          -->
+      <!-- ================================================================ -->
+
+      <!-- STUDENT Attributes -> STUDENT (x=110..270, y=226..294) -->
+      <line x1="115" y1="132" x2="165" y2="226" stroke="#64748b" stroke-width="1.8"/>
+      <line x1="255" y1="130" x2="220" y2="226" stroke="#64748b" stroke-width="1.8"/>
+      <line x1="100" y1="368" x2="160" y2="294" stroke="#64748b" stroke-width="1.8"/>
+      <line x1="250" y1="370" x2="220" y2="294" stroke="#64748b" stroke-width="1.8"/>
+
+      <!-- ENROLLMENT Attributes -> ENROLLMENT (x=575..785, y=223..297) -->
+      <line x1="515" y1="164" x2="600" y2="223" stroke="#64748b" stroke-width="1.8"/>
+      <line x1="615" y1="85"  x2="652" y2="223" stroke="#64748b" stroke-width="1.8"/>
+      <line x1="765" y1="83"  x2="710" y2="223" stroke="#64748b" stroke-width="1.8"/>
+      <line x1="850" y1="162" x2="762" y2="223" stroke="#64748b" stroke-width="1.8"/>
+
+      <!-- COURSE Attributes -> COURSE (x=1080..1240, y=226..294) -->
+      <line x1="1095" y1="132" x2="1125" y2="226" stroke="#64748b" stroke-width="1.8"/>
+      <line x1="1245" y1="130" x2="1195" y2="226" stroke="#64748b" stroke-width="1.8"/>
+      <line x1="1080" y1="368" x2="1125" y2="294" stroke="#64748b" stroke-width="1.8"/>
+      <line x1="1250" y1="368" x2="1195" y2="294" stroke="#64748b" stroke-width="1.8"/>
+
+      <!-- EXAM_RESULT Attributes -> EXAM_RESULT (x=585..775, y=575..643) -->
+      <line x1="515" y1="609" x2="585" y2="609" stroke="#64748b" stroke-width="1.8"/>
+      <line x1="505" y1="698" x2="625" y2="643" stroke="#64748b" stroke-width="1.8"/>
+      <line x1="680" y1="708" x2="680" y2="643" stroke="#64748b" stroke-width="1.8"/>
+      <line x1="833" y1="609" x2="775" y2="609" stroke="#64748b" stroke-width="1.8"/>
+
+      <!-- ================================================================ -->
+      <!-- CONNECTOR LINES: ENTITIES TO RELATIONSHIPS + CARDINALITIES       -->
+      <!-- ================================================================ -->
+
+      <!-- 1. STUDENT (1) — MAKES — ENROLLMENT (N) -->
+      <line x1="270" y1="260" x2="345" y2="260" stroke="#1e8e3e" stroke-width="2.6"/>
+      <line x1="475" y1="260" x2="575" y2="260" stroke="#1e8e3e" stroke-width="2.6"/>
+      <rect x="295" y="232" width="26" height="22" rx="4" fill="#ffffff" stroke="#c6e6cf"/>
+      <text x="308" y="247" text-anchor="middle" font-size="13" font-weight="800" fill="#156e2e">1</text>
+      <rect x="512" y="232" width="26" height="22" rx="4" fill="#ffffff" stroke="#c6e6cf"/>
+      <text x="525" y="247" text-anchor="middle" font-size="13" font-weight="800" fill="#156e2e">N</text>
+
+      <!-- 2. COURSE (1) — HAS — ENROLLMENT (N) -->
+      <line x1="785" y1="260" x2="885" y2="260" stroke="#1e8e3e" stroke-width="2.6"/>
+      <line x1="1005" y1="260" x2="1080" y2="260" stroke="#1e8e3e" stroke-width="2.6"/>
+      <rect x="822" y="232" width="26" height="22" rx="4" fill="#ffffff" stroke="#c6e6cf"/>
+      <text x="835" y="247" text-anchor="middle" font-size="13" font-weight="800" fill="#156e2e">N</text>
+      <rect x="1029" y="232" width="26" height="22" rx="4" fill="#ffffff" stroke="#c6e6cf"/>
+      <text x="1042" y="247" text-anchor="middle" font-size="13" font-weight="800" fill="#156e2e">1</text>
+
+      <!-- 3. ENROLLMENT (1) — HAS_RESULT — EXAM_RESULT (0..1) -->
+      <line x1="680" y1="297" x2="680" y2="398" stroke="#1e8e3e" stroke-width="2.6"/>
+      <line x1="680" y1="482" x2="680" y2="575" stroke="#1e8e3e" stroke-width="2.6"/>
+      <rect x="692" y="335" width="26" height="22" rx="4" fill="#ffffff" stroke="#c6e6cf"/>
+      <text x="705" y="350" text-anchor="middle" font-size="13" font-weight="800" fill="#156e2e">1</text>
+      <rect x="692" y="517" width="38" height="22" rx="4" fill="#ffffff" stroke="#c6e6cf"/>
+      <text x="711" y="532" text-anchor="middle" font-size="12.5" font-weight="800" fill="#156e2e">0..1</text>
+
+      <!-- ================================================================ -->
+      <!-- RELATIONSHIPS (RHOMBUS / DIAMOND SHAPES)                         -->
+      <!-- ================================================================ -->
+
+      <!-- Relationship 1: MAKES -->
+      <g filter="url(#erShadow)">
+        <polygon points="410,220 475,260 410,300 345,260" fill="#ecfccb" stroke="#65a30d" stroke-width="2.4"/>
+        <text x="410" y="264" text-anchor="middle" font-size="13" font-weight="800" fill="#365314">MAKES</text>
+      </g>
+
+      <!-- Relationship 2: HAS -->
+      <g filter="url(#erShadow)">
+        <polygon points="945,220 1005,260 945,300 885,260" fill="#ecfccb" stroke="#65a30d" stroke-width="2.4"/>
+        <text x="945" y="264" text-anchor="middle" font-size="13" font-weight="800" fill="#365314">HAS</text>
+      </g>
+
+      <!-- Relationship 3: HAS_RESULT -->
+      <g filter="url(#erShadow)">
+        <polygon points="680,398 760,440 680,482 600,440" fill="#ecfccb" stroke="#65a30d" stroke-width="2.4"/>
+        <text x="680" y="444" text-anchor="middle" font-size="12.5" font-weight="800" fill="#365314">HAS_RESULT</text>
+      </g>
+
+      <!-- ================================================================ -->
+      <!-- ENTITIES (RECTANGLES)                                            -->
+      <!-- ================================================================ -->
+
+      <!-- ENTITY 1: STUDENT (Left) -->
+      <g filter="url(#erShadow)">
+        <rect x="110" y="226" width="160" height="68" fill="#ebf7ee" stroke="#1e8e3e" stroke-width="2.6"/>
+        <text x="190" y="265" text-anchor="middle" font-size="15" font-weight="800" fill="#156e2e" letter-spacing="0.5">STUDENT</text>
+      </g>
+
+      <!-- ENTITY 3: ENROLLMENT (Center - Associative Entity) -->
+      <g filter="url(#erShadow)">
+        <rect x="575" y="223" width="210" height="74" fill="#e2f5e7" stroke="#156e2e" stroke-width="2.8"/>
+        <text x="680" y="257" text-anchor="middle" font-size="15" font-weight="800" fill="#156e2e" letter-spacing="0.5">ENROLLMENT</text>
+        <text x="680" y="278" text-anchor="middle" font-size="11" font-weight="600" fill="#1e8e3e">(Associative Entity)</text>
+      </g>
+
+      <!-- ENTITY 2: COURSE (Right) -->
+      <g filter="url(#erShadow)">
+        <rect x="1080" y="226" width="160" height="68" fill="#ebf7ee" stroke="#1e8e3e" stroke-width="2.6"/>
+        <text x="1160" y="265" text-anchor="middle" font-size="15" font-weight="800" fill="#156e2e" letter-spacing="0.5">COURSE</text>
+      </g>
+
+      <!-- ENTITY 4: EXAM_RESULT (Below ENROLLMENT) -->
+      <g filter="url(#erShadow)">
+        <rect x="585" y="575" width="190" height="68" fill="#ebf7ee" stroke="#1e8e3e" stroke-width="2.6"/>
+        <text x="680" y="614" text-anchor="middle" font-size="15" font-weight="800" fill="#156e2e" letter-spacing="0.5">EXAM_RESULT</text>
+      </g>
+
+      <!-- ================================================================ -->
+      <!-- ATTRIBUTES (OVALS / ELLIPSES)                                    -->
+      <!-- ================================================================ -->
+
+      <!-- STUDENT Attributes -->
+      <g filter="url(#erShadow)">
+        <ellipse cx="105" cy="105" rx="78" ry="27" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+        <text x="105" y="109" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f2933">
+          <tspan text-decoration="underline">student_id</tspan> (PK)
+        </text>
+
+        <ellipse cx="260" cy="105" rx="58" ry="25" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+        <text x="260" y="109" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2933">name</text>
+
+        <ellipse cx="95" cy="395" rx="80" ry="27" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+        <text x="95" y="399" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2933">email (UNIQUE)</text>
+
+        <ellipse cx="255" cy="395" rx="56" ry="25" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+        <text x="255" y="399" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2933">dept</text>
+      </g>
+
+      <!-- ENROLLMENT Attributes -->
+      <g filter="url(#erShadow)">
+        <ellipse cx="475" cy="140" rx="86" ry="27" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+        <text x="475" y="144" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2933">
+          <tspan text-decoration="underline">student_id</tspan> (PK, FK)
+        </text>
+
+        <ellipse cx="605" cy="58" rx="84" ry="27" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+        <text x="605" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2933">
+          <tspan text-decoration="underline">course_id</tspan> (PK, FK)
+        </text>
+
+        <ellipse cx="780" cy="58" rx="66" ry="25" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+        <text x="780" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2933">enroll_date</text>
+
+        <ellipse cx="885" cy="140" rx="58" ry="25" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+        <text x="885" y="144" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2933">status</text>
+      </g>
+
+      <!-- Composite PK callout for ENROLLMENT -->
+      <rect x="546" y="178" width="268" height="24" rx="5" fill="#ebf7ee" stroke="#86efac"/>
+      <text x="680" y="194" text-anchor="middle" font-size="11" font-weight="700" fill="#156e2e">Composite PK: (student_id, course_id)</text>
+
+      <!-- COURSE Attributes -->
+      <g filter="url(#erShadow)">
+        <ellipse cx="1085" cy="105" rx="76" ry="27" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+        <text x="1085" y="109" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f2933">
+          <tspan text-decoration="underline">course_id</tspan> (PK)
+        </text>
+
+        <ellipse cx="1255" cy="105" rx="56" ry="25" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+        <text x="1255" y="109" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2933">title</text>
+
+        <ellipse cx="1065" cy="395" rx="84" ry="27" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+        <text x="1065" y="399" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2933">instructor_name</text>
+
+        <ellipse cx="1260" cy="395" rx="80" ry="27" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+        <text x="1260" y="399" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2933">duration_weeks</text>
+      </g>
+
+      <!-- EXAM_RESULT Attributes -->
+      <g filter="url(#erShadow)">
+        <ellipse cx="435" cy="609" rx="80" ry="27" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+        <text x="435" y="613" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f2933">
+          <tspan text-decoration="underline">result_id</tspan> (PK)
+        </text>
+
+        <ellipse cx="475" cy="725" rx="78" ry="27" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+        <text x="475" y="729" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e40af">student_id (FK)</text>
+
+        <ellipse cx="680" cy="735" rx="76" ry="27" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+        <text x="680" y="739" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e40af">course_id (FK)</text>
+
+        <ellipse cx="895" cy="609" rx="62" ry="25" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+        <text x="895" y="613" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2933">marks</text>
+      </g>
+
+      <!-- Composite FK callout for EXAM_RESULT -->
+      <rect x="782" y="706" width="330" height="36" rx="6" fill="#eff6ff" stroke="#bfdbfe"/>
+      <text x="947" y="722" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">Composite FK: (student_id, course_id)</text>
+      <text x="947" y="736" text-anchor="middle" font-size="10.5" font-weight="600" fill="#3b82f6">References ENROLLMENT(student_id, course_id)</text>
+    </svg>
+  </div>
+
+  <!-- Separate Diagram Legend -->
+  <div class="er-legend" aria-label="ER Diagram Legend">
+    <div class="er-legend-item">
+      <svg width="42" height="24" viewBox="0 0 42 24">
+        <rect x="2" y="2" width="38" height="20" fill="#ebf7ee" stroke="#1e8e3e" stroke-width="2"/>
+      </svg>
+      <span>Rectangle = Entity</span>
+    </div>
+    <div class="er-legend-item">
+      <svg width="46" height="26" viewBox="0 0 46 26">
+        <ellipse cx="23" cy="13" rx="20" ry="10" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+      </svg>
+      <span>Oval = Attribute</span>
+    </div>
+    <div class="er-legend-item">
+      <svg width="44" height="28" viewBox="0 0 44 28">
+        <polygon points="22,2 42,14 22,26 2,14" fill="#ecfccb" stroke="#65a30d" stroke-width="2"/>
+      </svg>
+      <span>Rhombus = Relationship</span>
+    </div>
+    <div class="er-legend-item">
+      <span style="text-decoration: underline; font-weight: 700;">attribute_name</span>
+      <span>= Primary Key (PK)</span>
+    </div>
+    <div class="er-legend-item">
+      <span class="key-tag key-fk">FK</span>
+      <span>= Foreign Key</span>
+    </div>
+    <div class="er-legend-item">
+      <span class="key-tag key-cpk">1 / N / 0..1</span>
+      <span>= Cardinality</span>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 2: RELATIONAL SCHEMA / RELATIONAL MAPPING -->
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">2. RELATIONAL SCHEMA / RELATIONAL MAPPING</div>
+      <div class="card-subtitle">Four normalized relational tables mapped directly from the Chen ER Diagram to SQLite</div>
+    </div>
+  </div>
+
+  <!-- Compact Relational Notation Summary -->
+  <div class="mapping-list" style="margin-bottom: 20px;">
+    <div class="mapping-item">STUDENT(<u>student_id</u> PK, name, email UNIQUE, dept)</div>
+    <div class="mapping-item">COURSE(<u>course_id</u> PK, title, instructor_name, duration_weeks)</div>
+    <div class="mapping-item">ENROLLMENT(<u>student_id</u> PK/FK, <u>course_id</u> PK/FK, enroll_date, status)</div>
+    <div class="mapping-item">EXAM_RESULT(<u>result_id</u> PK, student_id FK, course_id FK, marks)</div>
+  </div>
+
+  <!-- Structured Schema Cards -->
+  <div class="grid-2">
+    <!-- STUDENT -->
+    <div class="schema-card">
+      <div class="schema-card-head">
+        <span class="schema-card-title">STUDENT</span>
+        <span class="schema-card-meta">{{ table_counts.Student }} rows</span>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Keys &amp; Constraints</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code><u>student_id</u></code></td>
+            <td>INTEGER</td>
+            <td><span class="key-tag key-pk">PK</span> AUTOINCREMENT</td>
+          </tr>
+          <tr>
+            <td><code>name</code></td>
+            <td>VARCHAR(100)</td>
+            <td>NOT NULL</td>
+          </tr>
+          <tr>
+            <td><code>email</code></td>
+            <td>VARCHAR(100)</td>
+            <td><span class="key-tag key-fk">UNIQUE</span></td>
+          </tr>
+          <tr>
+            <td><code>dept</code></td>
+            <td>VARCHAR(50)</td>
+            <td>NOT NULL</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="schema-note">Primary key: <code>student_id</code> | Unique constraint on <code>email</code>.</div>
+    </div>
+
+    <!-- COURSE -->
+    <div class="schema-card">
+      <div class="schema-card-head">
+        <span class="schema-card-title">COURSE</span>
+        <span class="schema-card-meta">{{ table_counts.Course }} rows</span>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Keys &amp; Constraints</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code><u>course_id</u></code></td>
+            <td>INTEGER</td>
+            <td><span class="key-tag key-pk">PK</span> AUTOINCREMENT</td>
+          </tr>
+          <tr>
+            <td><code>title</code></td>
+            <td>VARCHAR(100)</td>
+            <td>NOT NULL</td>
+          </tr>
+          <tr>
+            <td><code>instructor_name</code></td>
+            <td>VARCHAR(100)</td>
+            <td>NOT NULL</td>
+          </tr>
+          <tr>
+            <td><code>duration_weeks</code></td>
+            <td>INTEGER</td>
+            <td>NOT NULL, <span class="key-tag key-chk">CHECK</span> (&gt; 0)</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="schema-note">Primary key: <code>course_id</code> | Check constraint ensures positive duration.</div>
+    </div>
+
+    <!-- ENROLLMENT -->
+    <div class="schema-card">
+      <div class="schema-card-head">
+        <span class="schema-card-title">ENROLLMENT</span>
+        <span class="schema-card-meta">{{ table_counts.Enrollment }} rows</span>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Keys &amp; Constraints</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code><u>student_id</u></code></td>
+            <td>INTEGER</td>
+            <td><span class="key-tag key-cpk">PK</span> <span class="key-tag key-fk">FK</span> &rarr; STUDENT(student_id)</td>
+          </tr>
+          <tr>
+            <td><code><u>course_id</u></code></td>
+            <td>INTEGER</td>
+            <td><span class="key-tag key-cpk">PK</span> <span class="key-tag key-fk">FK</span> &rarr; COURSE(course_id)</td>
+          </tr>
+          <tr>
+            <td><code>enroll_date</code></td>
+            <td>DATE</td>
+            <td>NOT NULL</td>
+          </tr>
+          <tr>
+            <td><code>status</code></td>
+            <td>VARCHAR(20)</td>
+            <td>NOT NULL, <span class="key-tag key-chk">CHECK</span> ('Active','Completed','Dropped')</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="schema-note"><strong>Composite Primary Key:</strong> <code>(student_id, course_id)</code> prevents duplicate enrollments.</div>
+    </div>
+
+    <!-- EXAM_RESULT -->
+    <div class="schema-card">
+      <div class="schema-card-head">
+        <span class="schema-card-title">EXAM_RESULT</span>
+        <span class="schema-card-meta">{{ table_counts.ExamResult }} rows</span>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Keys &amp; Constraints</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code><u>result_id</u></code></td>
+            <td>INTEGER</td>
+            <td><span class="key-tag key-pk">PK</span> AUTOINCREMENT</td>
+          </tr>
+          <tr>
+            <td><code>student_id</code></td>
+            <td>INTEGER</td>
+            <td>NOT NULL, <span class="key-tag key-fk">FK</span> (Composite FK + UNIQUE)</td>
+          </tr>
+          <tr>
+            <td><code>course_id</code></td>
+            <td>INTEGER</td>
+            <td>NOT NULL, <span class="key-tag key-fk">FK</span> (Composite FK + UNIQUE)</td>
+          </tr>
+          <tr>
+            <td><code>marks</code></td>
+            <td>DECIMAL(5,2)</td>
+            <td>NOT NULL, <span class="key-tag key-chk">CHECK</span> (0 to 100)</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="schema-note"><strong>Composite Foreign Key:</strong> <code>(student_id, course_id)</code> &rarr; ENROLLMENT | <code>UNIQUE (student_id, course_id)</code> | <code>CHECK (marks BETWEEN 0 AND 100)</code>.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 3: RELATIONSHIP REFERENCES & CONSTRAINT EXPLANATIONS -->
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">3. Relationship References &amp; Integrity Constraints</div>
+      <div class="card-subtitle">Referential integrity rules enforced with <code>PRAGMA foreign_keys = ON</code></div>
+    </div>
+  </div>
+
+  <div class="rel-ref-list" style="margin-bottom: 18px;">
+    <div class="rel-ref-item">
+      <strong>1. STUDENT &mdash; MAKES &mdash; ENROLLMENT (1 : N):</strong>
+      <code>ENROLLMENT.student_id</code> references <code>STUDENT.student_id</code> (<code>ON DELETE CASCADE</code>). One student can enroll in many courses.
+    </div>
+    <div class="rel-ref-item">
+      <strong>2. COURSE &mdash; HAS &mdash; ENROLLMENT (1 : N):</strong>
+      <code>ENROLLMENT.course_id</code> references <code>COURSE.course_id</code> (<code>ON DELETE CASCADE</code>). One course can have many enrolled students.
+    </div>
+    <div class="rel-ref-item">
+      <strong>3. ENROLLMENT &mdash; HAS_RESULT &mdash; EXAM_RESULT (1 : 0..1):</strong>
+      Composite Foreign Key <code>EXAM_RESULT(student_id, course_id)</code> references <code>ENROLLMENT(student_id, course_id)</code> (<code>ON DELETE CASCADE</code>). Marks can only be saved for an enrolled student, and <code>UNIQUE (student_id, course_id)</code> ensures at most one result per enrollment.
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <p style="margin-bottom: 10px;">
+        <span class="key-tag key-pk">Primary Key (PK)</span>
+        Uniquely identifies each row: <code>student_id</code> in <code>STUDENT</code>, <code>course_id</code> in <code>COURSE</code>, and <code>result_id</code> in <code>EXAM_RESULT</code>.
+      </p>
+      <p style="margin-bottom: 10px;">
+        <span class="key-tag key-cpk">Composite Primary Key</span>
+        In <code>ENROLLMENT</code>, <code>PRIMARY KEY (student_id, course_id)</code> combines both columns to enforce unique student-course enrollment pairs.
+      </p>
+      <p>
+        <span class="key-tag key-fk">Composite Foreign Key</span>
+        In <code>EXAM_RESULT</code>, <code>FOREIGN KEY (student_id, course_id) REFERENCES Enrollment(student_id, course_id)</code> blocks marks for unenrolled students.
+      </p>
+    </div>
+    <div>
+      <p style="margin-bottom: 10px;">
+        <span class="key-tag key-fk">UNIQUE Constraint</span>
+        Prevents duplicate student emails (<code>Student.email</code>) and prevents multiple exam results for the same enrollment (<code>UNIQUE (student_id, course_id)</code>).
+      </p>
+      <p>
+        <span class="key-tag key-chk">CHECK Constraint</span>
+        Enforces domain rules directly in SQLite:
+      </p>
+      <ul style="margin-left: 20px; margin-top: 6px; font-size: 0.9rem; color: var(--text-muted);">
+        <li><code>CHECK (marks BETWEEN 0 AND 100)</code> in <code>EXAM_RESULT</code></li>
+        <li><code>CHECK (duration_weeks &gt; 0)</code> in <code>COURSE</code></li>
+        <li><code>CHECK (status IN ('Active', 'Completed', 'Dropped'))</code> in <code>ENROLLMENT</code></li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

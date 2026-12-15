@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Examination Management{% endblock %}
+{% block page_title %}Examination Management{% endblock %}
+{% block page_subtitle %}Foreign Key enforces enrollment before marks entry; CHECK (marks BETWEEN 0 AND 100){% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Enter Examination Marks</div>
+      <div class="card-subtitle">Enforces <code>FOREIGN KEY (student_id, course_id) REFERENCES Enrollment</code> and <code>CHECK (marks BETWEEN 0 AND 100)</code></div>
+    </div>
+  </div>
+  <form action="{{ url_for('add_exam_result') }}" method="POST" class="form-grid" novalidate>
+    <div class="form-group">
+      <label for="exam_student_id">Select Student</label>
+      <select id="exam_student_id" name="student_id" class="form-control" required>
+        <option value="">-- Choose Student --</option>
+        {% for s in students %}
+          <option value="{{ s.student_id }}">#{{ s.student_id }} — {{ s.name }} ({{ s.dept }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="exam_course_id">Select Course</label>
+      <select id="exam_course_id" name="course_id" class="form-control" required>
+        <option value="">-- Choose Course --</option>
+        {% for c in courses %}
+          <option value="{{ c.course_id }}">#{{ c.course_id }} — {{ c.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="marks">Marks (0 to 100)</label>
+      <input type="number" step="0.01" id="marks" name="marks" class="form-control" placeholder="e.g. 85.50" required>
+    </div>
+    <div class="form-group">
+      <button type="submit" class="btn btn-primary">Save Marks</button>
+    </div>
+  </form>
+  <div id="enrollmentHint" class="helper-text" style="margin-top: 10px;">
+    Select a student to view their enrolled courses. Submitting marks for a non-enrolled pair or outside 0–100 is rejected by SQLite constraints.
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Examination Results ({{ results|length }})</div>
+      <div class="card-subtitle">Primary Key: <code>result_id</code> | Unique Pair: <code>(student_id, course_id)</code></div>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Result ID</th>
+          <th>Student</th>
+          <th>Course</th>
+          <th>Enrollment Status</th>
+          <th>Marks</th>
+          <th>Update Marks / Delete</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in results %}
+        <tr>
+          <td><strong>#{{ r.result_id }}</strong></td>
+          <td>#{{ r.student_id }} — {{ r.student_name }}</td>
+          <td>{{ r.course_title }}</td>
+          <td><span class="badge badge-{{ r.enrollment_status|lower }}">{{ r.enrollment_status }}</span></td>
+          <td><strong>{{ "%.2f"|format(r.marks) }}</strong></td>
+          <td>
+            <div class="actions-cell">
+              <form action="{{ url_for('update_exam_result', result_id=r.result_id) }}" method="POST" class="actions-cell" novalidate>
+                <input type="number" step="0.01" name="marks" value="{{ r.marks }}" class="form-control form-control-sm" style="width: 95px;" required>
+                <button type="submit" class="btn btn-secondary btn-sm">Update</button>
+              </form>
+              <form action="{{ url_for('delete_exam_result', result_id=r.result_id) }}" method="POST" onsubmit="return confirm('Delete exam result #{{ r.result_id }}?');">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" style="text-align: center; color: var(--text-muted);">No examination results recorded yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const enrolledMap = {{ enrolled_map | tojson }};
+  const studentSelect = document.getElementById("exam_student_id");
+  const courseSelect = document.getElementById("exam_course_id");
+  const hint = document.getElementById("enrollmentHint");
+
+  function updateHint() {
+    const sid = studentSelect.value;
+    const cid = courseSelect.value;
+    if (!sid) {
+      hint.textContent = "Select a student to view their enrolled courses. Submitting marks for a non-enrolled pair or outside 0–100 is rejected by SQLite constraints.";
+      return;
+    }
+    const list = enrolledMap[sid] || [];
+    if (list.length === 0) {
+      hint.innerHTML = "<strong style='color: var(--danger);'>Note:</strong> This student is not enrolled in any course yet. Saving marks will be rejected by the Foreign Key constraint.";
+      return;
+    }
+    const courseNames = list.map(item => `#${item.course_id} ${item.course_title} (${item.status})`).join(", ");
+    const isMatch = cid && list.some(item => String(item.course_id) === String(cid));
+    if (cid && !isMatch) {
+      hint.innerHTML = `<strong style='color: var(--danger);'>Warning:</strong> Student is not enrolled in selected course #${cid}. Enrolled in: ${courseNames}.`;
+    } else {
+      hint.innerHTML = `<strong style='color: var(--green-kelly-dark);'>Enrolled courses:</strong> ${courseNames}.`;
+    }
+  }
+
+  studentSelect.addEventListener("change", updateHint);
+  courseSelect.addEventListener("change", updateHint);
+</script>
+{% endblock %}

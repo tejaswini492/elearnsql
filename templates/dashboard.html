@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Live statistics and charts queried directly from SQLite{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<section class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Total Students</div>
+    <div class="stat-value">{{ stats.total_students }}</div>
+    <div class="stat-note"><code>SELECT COUNT(*) FROM Student</code></div>
+  </div>
+  <div class="stat-card accent-lime">
+    <div class="stat-label">Total Courses</div>
+    <div class="stat-value">{{ stats.total_courses }}</div>
+    <div class="stat-note"><code>SELECT COUNT(*) FROM Course</code></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Enrollments</div>
+    <div class="stat-value">{{ stats.total_enrollments }}</div>
+    <div class="stat-note"><code>SELECT COUNT(*) FROM Enrollment</code></div>
+  </div>
+  <div class="stat-card accent-lime">
+    <div class="stat-label">Total Exam Results</div>
+    <div class="stat-value">{{ stats.total_results }}</div>
+    <div class="stat-note"><code>SELECT COUNT(*) FROM ExamResult</code></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Average Marks</div>
+    <div class="stat-value">{{ stats.average_marks }}</div>
+    <div class="stat-note"><code>SELECT AVG(marks) FROM ExamResult</code></div>
+  </div>
+  <div class="stat-card accent-lime">
+    <div class="stat-label">Completed Enrollments</div>
+    <div class="stat-value">{{ stats.completed_enrollments }}</div>
+    <div class="stat-note"><code>WHERE status = 'Completed'</code></div>
+  </div>
+</section>
+
+<section class="charts-grid">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Students Enrolled per Course</div>
+        <div class="card-subtitle">LEFT JOIN + GROUP BY + COUNT()</div>
+      </div>
+    </div>
+    <div class="chart-box">
+      <canvas id="enrollmentsChart"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Average Marks per Course</div>
+        <div class="card-subtitle">JOIN + GROUP BY + AVG()</div>
+      </div>
+    </div>
+    <div class="chart-box">
+      <canvas id="avgMarksChart"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Enrollment Status Distribution</div>
+        <div class="card-subtitle">GROUP BY status + COUNT(*)</div>
+      </div>
+    </div>
+    <div class="chart-box">
+      <canvas id="statusChart"></canvas>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const chartData = {{ chart_data | tojson }};
+
+  new Chart(document.getElementById("enrollmentsChart"), {
+    type: "bar",
+    data: {
+      labels: chartData.enroll_labels,
+      datasets: [{
+        label: "Enrolled Students",
+        data: chartData.enroll_values,
+        backgroundColor: "#1e8e3e",
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { precision: 0 } }
+      }
+    }
+  });
+
+  new Chart(document.getElementById("avgMarksChart"), {
+    type: "bar",
+    data: {
+      labels: chartData.avg_labels,
+      datasets: [{
+        label: "Average Marks",
+        data: chartData.avg_values,
+        backgroundColor: chartData.avg_values.map(v => v > 60 ? "#74c62d" : "#f59e0b"),
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, max: 100 }
+      }
+    }
+  });
+
+  new Chart(document.getElementById("statusChart"), {
+    type: "doughnut",
+    data: {
+      labels: chartData.status_labels,
+      datasets: [{
+        data: chartData.status_values,
+        backgroundColor: ["#1e8e3e", "#74c62d", "#d93025"],
+        borderWidth: 2,
+        borderColor: "#ffffff"
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: "bottom" }
+      }
+    }
+  });
+</script>
+{% endblock %}

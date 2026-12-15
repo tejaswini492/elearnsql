@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}E-Learn{% endblock %} — E-Learning & Online Examination System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar (7 required pages) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">E</div>
+        <div class="brand-text">
+          <h1>E-Learn</h1>
+          <span>SQL &amp; Exam DBMS</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+          <span class="nav-num">1</span> Dashboard
+        </a>
+        <a href="{{ url_for('students') }}" class="nav-link {% if request.endpoint == 'students' %}active{% endif %}">
+          <span class="nav-num">2</span> Students
+        </a>
+        <a href="{{ url_for('courses') }}" class="nav-link {% if request.endpoint == 'courses' %}active{% endif %}">
+          <span class="nav-num">3</span> Courses
+        </a>
+        <a href="{{ url_for('enrollments') }}" class="nav-link {% if request.endpoint == 'enrollments' %}active{% endif %}">
+          <span class="nav-num">4</span> Enrollments
+        </a>
+        <a href="{{ url_for('examinations') }}" class="nav-link {% if request.endpoint == 'examinations' %}active{% endif %}">
+          <span class="nav-num">5</span> Examinations
+        </a>
+        <a href="{{ url_for('reports') }}" class="nav-link {% if request.endpoint == 'reports' %}active{% endif %}">
+          <span class="nav-num">6</span> SQL Reports
+        </a>
+        <a href="{{ url_for('database_design') }}" class="nav-link {% if request.endpoint == 'database_design' %}active{% endif %}">
+          <span class="nav-num">7</span> Database Design
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="db-pill">
+          <span class="db-dot"></span>
+          SQLite 3 (FK Enforced)
+        </div>
+        <div style="margin-top: 4px;">Database: <code>elearning.db</code></div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">&#9776;</button>
+          <div>
+            <div class="page-title">{% block page_title %}Dashboard{% endblock %}</div>
+            <div class="page-subtitle">{% block page_subtitle %}E-Learning &amp; Online Examination Management System{% endblock %}</div>
+          </div>
+        </div>
+        <span class="topbar-badge">Python Flask + SQLite3</span>
+      </header>
+
+      <main class="content-area">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-container">
+              {% for category, message in messages %}
+                <div class="alert alert-{{ 'success' if category == 'success' else 'error' }}">
+                  <span>{{ message }}</span>
+                  <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
