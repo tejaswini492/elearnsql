@@ -60,7 +60,7 @@ Managing students, courses, course enrollments, and examination scores without s
 2. **Student Management (`/students`)** — Add, View, Search (by ID, name, email, or department), Update (modal), and Delete students (`ON DELETE CASCADE`).
 3. **Course Management (`/courses`)** — Add, View, Search (by ID, title, or instructor), Update, and Delete courses with `CHECK (duration_weeks > 0)`.
 4. **Enrollment Management (`/enrollments`)** — Enroll students into courses with date and status (`Active`, `Completed`, `Dropped`), update status, delete enrollments, and reject duplicate `(student_id, course_id)` pairs via the Composite Primary Key.
-5. **Examination Management (`/examinations`)** — Enter and update examination marks (`0–100`), reject marks outside `0–100` (`CHECK` constraint), and block marks for unenrolled `(student_id, course_id)` pairs (`FOREIGN KEY` constraint).
+5. **Examination Management (`/examinations`)** — Enter and update examination marks (`0–100`), reject marks outside `0–100` (`CHECK` constraint), and block marks for unenrolled `(student_id, course_id)` pairs (`FOREIGN KEY` constraint confirming a matching `Enrollment` row exists).
 6. **SQL Reports (`/reports`)** — Displays the SQL query, concept badge, explanation, **Run Query** button, and live SQLite output table for all 10 required reports plus the `DENSE_RANK()` bonus query.
 7. **Database Design (`/database-design`)** — Interactive SVG **Chen Notation ER Diagram**, symbol legend, **Relational Schema / Mapping**, live row counts, and constraint explanations.
 
@@ -98,9 +98,13 @@ Defined in [`database/schema.sql`](database/schema.sql):
 | Column | Type | Constraints |
 |---|---|---|
 | `result_id` | `INTEGER` | `PRIMARY KEY AUTOINCREMENT` |
-| `student_id` | `INTEGER` | `NOT NULL`, `UNIQUE (student_id, course_id)`, Composite `FOREIGN KEY -> Enrollment(student_id, course_id) ON DELETE CASCADE` |
-| `course_id` | `INTEGER` | `NOT NULL`, `UNIQUE (student_id, course_id)`, Composite `FOREIGN KEY -> Enrollment(student_id, course_id) ON DELETE CASCADE` |
+| `student_id` | `INTEGER` | `NOT NULL` |
+| `course_id` | `INTEGER` | `NOT NULL` |
 | `marks` | `DECIMAL(5,2)` | `NOT NULL`, `CHECK (marks BETWEEN 0 AND 100)` |
+
+**Table-level composite constraints on `ExamResult`:**
+- `UNIQUE(student_id, course_id)` — ensures at most one examination result per `(student_id, course_id)` enrollment.
+- `FOREIGN KEY (student_id, course_id) REFERENCES Enrollment(student_id, course_id) ON DELETE CASCADE` — ensures a matching enrollment record exists in `Enrollment` (without enforcing a specific enrollment `status` such as `Active` or `Completed`).
 
 ---
 
@@ -124,7 +128,7 @@ Mapped directly from the Chen ER model to normalized relational tables:
 - `STUDENT(student_id PK, name, email UNIQUE, dept)`
 - `COURSE(course_id PK, title, instructor_name, duration_weeks)`
 - `ENROLLMENT(student_id PK/FK, course_id PK/FK, enroll_date, status)`
-- `EXAM_RESULT(result_id PK, student_id FK, course_id FK, marks)`
+- `EXAM_RESULT(result_id PK, student_id FK, course_id FK, marks, UNIQUE(student_id, course_id))`
 
 ---
 
@@ -133,8 +137,8 @@ Mapped directly from the Chen ER model to normalized relational tables:
 - **Primary Key (PK):** Uniquely identifies each record (`Student.student_id`, `Course.course_id`, `ExamResult.result_id`).
 - **Composite Primary Key:** `PRIMARY KEY (student_id, course_id)` in `Enrollment` allows a student to enroll in multiple courses while preventing duplicate enrollment in the same course.
 - **Foreign Key (FK) & `ON DELETE CASCADE`:** `Enrollment` references `Student` and `Course`; deleting a student or course cascades to remove dependent enrollments and exam results.
-- **Composite Foreign Key:** `FOREIGN KEY (student_id, course_id) REFERENCES Enrollment(student_id, course_id)` in `ExamResult` guarantees marks can only be entered for an enrolled `(student_id, course_id)` pair.
-- **UNIQUE Constraint:** Enforced on `Student.email` and `(student_id, course_id)` in `ExamResult` (at most one exam result per enrollment).
+- **Composite Foreign Key:** `FOREIGN KEY (student_id, course_id) REFERENCES Enrollment(student_id, course_id)` in `ExamResult` ensures a matching enrollment record exists in `Enrollment` before marks can be stored, though it does not enforce a particular enrollment `status` (`Active` or `Completed`).
+- **UNIQUE Constraint:** Enforced on `Student.email` and as a table-level composite constraint `UNIQUE(student_id, course_id)` on `ExamResult` (at most one exam result per enrollment).
 - **CHECK Constraints:**
   - `CHECK (duration_weeks > 0)` on `Course`
   - `CHECK (status IN ('Active', 'Completed', 'Dropped'))` on `Enrollment`
@@ -144,7 +148,7 @@ Mapped directly from the Chen ER model to normalized relational tables:
 
 ## 9. SQL Assignment Queries & Bonus Window Function
 
-All queries are stored in [`database/queries.sql`](database/queries.sql) and [`database/views.sql`](database/views.sql):
+The 10 assignment queries and bonus query are stored in [`database/queries.sql`](database/queries.sql), while the `CREATE VIEW vw_student_performance` definition is stored separately in [`database/views.sql`](database/views.sql):
 
 1. **Report 1 (`WHERE`, `JOIN`, `ORDER BY`):**
    ```sql
@@ -227,7 +231,8 @@ All queries are stored in [`database/queries.sql`](database/queries.sql) and [`d
    JOIN Course c ON e.course_id = c.course_id
    WHERE e.status = 'Completed';
    ```
-10. **Report 10 (`CREATE VIEW vw_student_performance`):**
+10. **Report 10 (`vw_student_performance`):**
+    The `CREATE VIEW vw_student_performance` statement is defined in [`database/views.sql`](database/views.sql) (executed during database initialization):
     ```sql
     CREATE VIEW vw_student_performance AS
     SELECT
@@ -244,7 +249,9 @@ All queries are stored in [`database/queries.sql`](database/queries.sql) and [`d
     LEFT JOIN ExamResult er
         ON e.student_id = er.student_id
         AND e.course_id = er.course_id;
-
+    ```
+    The query in [`database/queries.sql`](database/queries.sql) used to retrieve data from the view is:
+    ```sql
     SELECT * FROM vw_student_performance;
     ```
 11. **Bonus Report (`DENSE_RANK()` Window Function):**
@@ -269,19 +276,19 @@ All queries are stored in [`database/queries.sql`](database/queries.sql) and [`d
 ```text
 Browser (HTML / CSS / JS / Chart.js)
    │
-   ├── Page Requests (GET / POST) ──────────► Flask App (app.py)
-   └── AJAX SQL Runner (POST /api/reports) ─►   │
-                                                │ Parameterized SQL (?)
-                                                ▼
-                                     db_connection.py (PRAGMA foreign_keys = ON)
-                                                │
-                                                ▼
-                                     SQLite 3 Database (elearning.db)
-                                     [Initialized from schema.sql, views.sql, sample_data.sql]
+   ├── Page Requests (GET / POST) ───────────────────────► Flask App (app.py)
+   └── AJAX SQL Runner (POST /api/reports/<report_id>) ──►   │
+                                                             │ Parameterized SQL (?)
+                                                             ▼
+                                                  db_connection.py (PRAGMA foreign_keys = ON)
+                                                             │
+                                                             ▼
+                                                  SQLite 3 Database (elearning.db)
+                                                  [Initialized from schema.sql, views.sql, sample_data.sql]
 ```
 
 - **`db_connection.py`:** Manages SQLite connections, enforces `PRAGMA foreign_keys = ON` per connection, and initializes the database only when tables do not yet exist (preserving user data across restarts).
-- **`app.py`:** Implements all 7 routes, input validation, `sqlite3.IntegrityError` translation into user-friendly constraint messages, `/api/reports/<report_id>`, and `/health`.
+- **`app.py`:** Implements 7 pages (about 21 routes), input validation, `sqlite3.IntegrityError` translation into user-friendly constraint messages, `POST /api/reports/<report_id>`, and `GET /health`.
 - **`templates/` & `static/`:** Jinja2 templates extending `base.html` with a clean light theme (white/soft-grey surfaces, kelly green and lime accents).
 
 ---
@@ -347,7 +354,7 @@ python app.py
 
 Open **`http://127.0.0.1:5000`** in Google Chrome.
 
-*(Optional local debug mode: `$env:FLASK_DEBUG="true"; python app.py`. Production deployment uses Gunicorn via `render.yaml` and `/health`.)*
+> **Environment Configuration Note:** [`.env.example`](.env.example) is a configuration template only. The application reads `DATABASE_PATH`, `FLASK_DEBUG`, and `FLASK_SECRET_KEY` directly from `os.environ` and does **not** automatically load `.env` files. Set any needed environment variables directly in your PowerShell session (for example, `$env:FLASK_DEBUG="true"; python app.py`) or in your hosting platform (such as Render via `render.yaml`). Production deployment uses Gunicorn via `render.yaml` and `GET /health`.
 
 ---
 
